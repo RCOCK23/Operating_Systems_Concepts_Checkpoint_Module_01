@@ -1,0 +1,194 @@
+#!/bin/bash
+
+# onboard_users.sh - Automate user onboarding from users.csv
+# Format: username,groupname,shell
+
+INPUT_FILE="users.csv"
+LOG_FILE="/var/log/user_onboarding_audit.log"
+
+# Create log file if it doesn't exist
+sudo touch "$LOG_FILE"
+sudo chmod 600 "$LOG_FILE"
+
+# Function to log messages with timestamps
+log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | sudo tee -a "$LOG_FILE" > /dev/null
+}
+
+# Check if the CSV file exists
+if [[ ! -f "$INPUT_FILE" ]]; then
+    echo "ERROR: $INPUT_FILE not found."
+    exit 1
+fi
+
+# Read each line of the CSV
+while IFS=',' read -r username groupname shell; do
+    # Skip invalid or empty lines
+    if [[ -z "$username" || -z "$groupname" || -z "$shell" ]]; then
+        log "Skipping invalid line: '$username,$groupname,$shell'"
+        continue
+    fi
+
+    # Validate username and groupname (alphanumeric/underscore only)
+    if [[ ! "$username" =~ ^[a-zA-Z0-9_]+$ || ! "$groupname" =~ ^[a-zA-Z0-9_]+$ ]]; then
+        log "Invalid characters in username/groupname: $username / $groupname"
+        continue
+    fi
+
+    # Check if group exists; if not, create it
+    if ! getent group "$groupname" > /dev/null; then
+        sudo groupadd "$groupname"
+        log "Created group: $groupname"
+    fi
+
+    # Check if user exists
+    if id "$username" &>/dev/null; then
+        sudo usermod -s "$shell" "$username"
+        log "Updated shell for existing user $username to $shell"
+    else
+        sudo useradd -m -d "/home/$username" -s "$shell" -g "$groupname" "$username"
+        log "Created user $username with shell $shell and group $groupname"
+    fi
+
+    # Fix home dir permissions and ownership
+    HOME_DIR="/home/$username"
+    sudo chown "$username:$groupname" "$HOME_DIR"
+    sudo chmod 700 "$HOME_DIR"
+    log "Set home directory permissions for $username"
+
+    # Create /opt/projects/<username>
+    PROJECT_DIR="/opt/projects/$username"
+    sudo mkdir -p "$PROJECT_DIR"
+    sudo chown "$username:$groupname" "$PROJECT_DIR"
+    sudo chmod 750 "$PROJECT_DIR"
+    log "Created project dir $PROJ#!/bin/bash
+
+# onboard_users.sh - Automate user onboarding from users.csv
+# Format: username,groupname,shell
+
+INPUT_FILE="users.csv"
+LOG_FILE="/var/log/user_onboarding_audit.log"
+
+# Create log file if it doesn't exist
+sudo touch "$LOG_FILE"
+sudo chmod 600 "$LOG_FILE"
+
+# Function to log messages with timestamps
+log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | sudo tee -a "$LOG_FILE" > /dev/null
+}
+
+# Check if the CSV file exists
+if [[ ! -f "$INPUT_FILE" ]]; then
+    echo "ERROR: $INPUT_FILE not found."
+    exit 1
+fi
+
+# Read each line of the CSV
+while IFS=',' read -r username groupname shell; do
+    # Skip invalid or empty lines
+    if [[ -z "$username" || -z "$groupname" || -z "$shell" ]]; then
+        log "Skipping invalid line: '$username,$groupname,$shell'"
+        continue
+    fi
+
+    # Validate username and groupname (alphanumeric/underscore only)
+    if [[ ! "$username" =~ ^[a-zA-Z0-9_]+$ || ! "$groupname" =~ ^[a-zA-Z0-9_]+$ ]]; then
+        log "Invalid characters in username/groupname: $username / $groupname"
+        continue
+    fi
+
+    # Check if group exists; if not, create it
+    if ! getent group "$groupname" > /dev/null; then
+        sudo groupadd "$groupname"
+        log "Created group: $groupname"
+    fi
+
+    # Check if user exists
+    if id "$username" &>/dev/null; then
+        sudo usermod -s "$shell" "$username"
+        log "Updated shell for existing user $username to $shell"
+    else
+        sudo useradd -m -d "/home/$username" -s "$shell" -g "$groupname" "$username"
+        log "Created user $username with shell $shell and group $groupname"
+    fi
+
+    # Fix home dir permissions and ownership
+    HOME_DIR="/home/$username"
+    sudo chown "$username:$groupname" "$HOME_DIR"
+    sudo chmod 700 "$HOME_DIR"
+    log "Set home directory permissions for $username"
+
+    # Create /opt/projects/<username>
+    PROJECT_DIR="/opt/projects/$username"
+    sudo mkdir -p "$PROJEC#!/bin/bash
+
+# onboard_users.sh - Automate user onboarding from users.csv
+# Format: username,groupname,shell
+
+INPUT_FILE="users.csv"
+LOG_FILE="/var/log/user_onboarding_audit.log"
+
+# Create log file if it doesn't exist
+touch "$LOG_FILE"
+chmod 600 "$LOG_FILE"
+
+# Function to log messages with timestamps
+log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
+}
+
+# Check if the CSV file exists
+if [[ ! -f "$INPUT_FILE" ]]; then
+    echo "ERROR: $INPUT_FILE not found."
+    exit 1
+fi
+
+# Read each line of the CSV
+while IFS=',' read -r username groupname shell; do
+    # Skip invalid or empty lines
+    if [[ -z "$username" || -z "$groupname" || -z "$shell" ]]; then
+        log "Skipping invalid line: '$username,$groupname,$shell'"
+        continue
+    fi
+
+    # Validate username and groupname (alphanumeric/underscore only)
+    if [[ ! "$username" =~ ^[a-zA-Z0-9_]+$ || ! "$groupname" =~ ^[a-zA-Z0-9_]+$ ]]; then
+        log "Invalid characters in username/groupname: $username / $groupname"
+        continue
+    fi
+
+    # Check if group exists; if not, create it
+    if ! getent group "$groupname" > /dev/null; then
+        groupadd "$groupname"
+        log "Created group: $groupname"
+    fi
+
+    # Check if user exists
+    if id "$username" &>/dev/null; then
+        # Update shell
+        usermod -s "$shell" "$username"
+        log "Updated shell for existing user $username to $shell"
+    else
+        # Create user with home dir, shell, and group
+        useradd -m -d "/home/$username" -s "$shell" -g "$groupname" "$username"
+        log "Created user $username with shell $shell and group $groupname"
+    fi
+
+    # Fix home dir permissions and ownership
+    HOME_DIR="/home/$username"
+    chown "$username:$groupname" "$HOME_DIR"
+    chmod 700 "$HOME_DIR"
+    log "Set home directory permissions for $username"
+
+    # Create /opt/projects/<username>
+    PROJECT_DIR="/opt/projects/$username"
+    mkdir -p "$PROJECT_DIR"
+    chown "$username:$groupname" "$PROJECT_DIR"
+    chmod 750 "$PROJECT_DIR"
+    log "Created project dir $PROJECT_DIR with correct permissions"
+
+done < "$INPUT_FILE"
+
+echo "User onboarding complete. See $LOG_FILE for details."
+
